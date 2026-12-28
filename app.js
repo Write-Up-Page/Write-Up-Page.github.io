@@ -240,7 +240,7 @@ function about(){
   return `<section id="about" class="secondary section center"><div class="wrap">
     <div class="reveal">
       <div class="label">About us</div>
-      <h2>${t("우리의 이름은 Write-Up","We are Write-Up")}</h2>
+      <h2>Write-Up</h2>
       <p class="intro">${t(`Write-Up은 정보보안과 해킹을 좋아하는 사람들이<br>
         ${club.since}년에 모여 만든 동아리입니다.<br>
         관심 있는 주제를 함께 연구하고<br>
@@ -272,7 +272,7 @@ function member([name,role=0],index){
     if(seed%10<5)shape+=`M${x} ${y}h1v1h-1zM${4-x} ${y}h1v1h-1z`;
   }
   const color=["var(--blue)","#bb9100","#3476ab","#627685","#467d9c","#57779b"][index%6];
-  return `<div class="person"><svg aria-hidden="true" viewBox="0 0 5 5" class="ident" style="--pixel:${color}"><path fill="currentColor" d="${shape}"/></svg>
+  return `<div class="person" data-role="${role===1?1:role===2?2:0}"><svg aria-hidden="true" viewBox="0 0 5 5" class="ident" style="--pixel:${color}"><path fill="currentColor" d="${shape}"/></svg>
     <div><b>${postText(name)}</b><p>${t(["멤버","회장","부회장"],["Member","President","Vice President"])[role]}</p></div></div>`;
 }
 function memberTrack(){
@@ -385,7 +385,71 @@ function article(post){
     <div class="post-body">${published?(en&&publishedEn?publishedEn:published).innerHTML:post.paragraphs.map(pair=>`<p>${tr(pair)}</p>`).join("")}</div>
   </article>`;
 }
+function articleContents(){
+  const body=$(".post-body");
+  let sections=$$(".post-body :is(h2,h3,h4,h5,h6)").filter(el=>el.textContent.trim());
+  // Earlier newsletters used standalone bold paragraphs as section titles.
+  if(!sections.length){
+    sections=$$(".post-body > p").filter(p=>{
+      const text=p.textContent.trim();
+      return text && text.length<=100 && p.querySelector("strong")?.textContent.trim()===text;
+    });
+  }
+  if(!sections.length)return;
+  const label=t("목차","Contents");
+  const aside=document.createElement("aside");
+  aside.className="contents";
+  aside.setAttribute("aria-label",label);
+  aside.innerHTML=`<strong>${label}</strong>
+    <button class="contents-toggle" aria-controls="sections" aria-expanded="false">${label}${icon("chev")}</button>
+    <div id="sections"></div>`;
+  body.before(aside);
+  body.closest("article").classList.add("has-contents");
+  const toggle=$(".contents-toggle"),list=$("#sections");
+  toggle.onclick=()=>toggle.setAttribute("aria-expanded",String(toggle.getAttribute("aria-expanded")!=="true"));
+  const level=el=>Number(el.tagName[1])||2;
+  const base=Math.min(...sections.map(level));
+  let current=-1,requested=-1;
+  const buttons=sections.map((section,index)=>{
+    section.classList.add("section-target");
+    section.tabIndex=-1;
+    const button=document.createElement("button");
+    button.textContent=section.textContent.trim();
+    button.style.setProperty("--depth",level(section)-base);
+    button.onclick=()=>{
+      toggle.setAttribute("aria-expanded","false");
+      for(let el=section.closest("details");el;el=el.parentElement.closest("details"))el.open=true;
+      requested=index;
+      section.focus({preventScroll:true});
+      section.scrollIntoView({behavior:behavior(),block:"start"});
+      update();
+    };
+    list.append(button);
+    return button;
+  });
+  function update(){
+    const line=$("header").offsetHeight+40;
+    let index=0;
+    for(let i=0;i<sections.length;i++){
+      if(sections[i].getClientRects().length && sections[i].getBoundingClientRect().top<=line)index=i;
+    }
+    // Near the end there may not be enough space to align a clicked title at the top.
+    if(scrollY+innerHeight>=root.scrollHeight-2){
+      index=requested>=0 && sections[requested].getBoundingClientRect().top>=line-20?requested:sections.length-1;
+    }else if(requested>=0 && sections[requested].getBoundingClientRect().top<=line){
+      requested=-1;
+    }
+    if(index===current)return;
+    buttons[current]?.removeAttribute("aria-current");
+    const active=buttons[current=index];
+    active.setAttribute("aria-current","location");
+    if(active.offsetTop<list.scrollTop || active.offsetTop+active.offsetHeight>list.scrollTop+list.clientHeight)
+      list.scrollTop=active.offsetTop-list.clientHeight/2;
+  }
+  return update;
+}
 /* Scroll effects */
+let updateContents;
 let observer,memberObserver,years=[],last=-1;
 function count(el){
   const end=+el.dataset.number, start=end>1000?end-17:0, base=performance.now();
@@ -429,6 +493,7 @@ function observe(){
 }
 function onScroll(){
   $("header").classList.toggle("scrolled",scrollY>15);
+  updateContents?.();
   if(!years.length)return;
   let index=0;
   for(let i=1;i<years.length;i++)if(years[i].getBoundingClientRect().top<innerHeight*.51)index=i;
@@ -459,6 +524,7 @@ function navigate(keepPosition=false){
   stopGallery?.();
   chromeView();
   $("#main").innerHTML=post?article(post):({home,members,blog})[page]();
+  updateContents=post?articleContents():null;
   const titles={members:t("멤버","Members"),blog:t("블로그","Blog"),home:t("정보보안 동아리","Cyber Security Club")};
   document.title=post?tr(post.rawTitle||post.title)+" — Write-Up":"Write-Up — "+titles[page];
   const active=pageHref(page==="home"?"":page);
