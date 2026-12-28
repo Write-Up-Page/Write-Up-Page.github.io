@@ -317,14 +317,17 @@ function members(){
   return `<section class="wrap subpage roster"><div class="label">Members</div><h1>${t("멤버","Our members")}</h1><div class="directory">${club.members.map(member).join("")}</div></section>`;
 }
 const posts=[];
+let categories=[],feedLoaded=false;
+let filterId=new URLSearchParams(location.search).get("category")||"";
 const published = document.querySelector("#published");
 const publishedEn = document.querySelector("#published-en");
 const postText = text => text.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 function fromFeed(record){
   if(!/^(?:welcome|[0-9a-f]{32})$/.test(record.id)||!/^\d{4}-\d\d-\d\d$/.test(record.date)) throw Error("Invalid post");
   const pair=(value,enValue)=>[postText(value),postText(enValue||value)];
-  return {id:record.id,date:record.date,author:postText(record.author),pinned:record.kind==="notice",
-    category:record.kind==="notice"?["공지","Notice"]:record.id==="welcome"?["소식","News"]:["멤버 글","Member post"],
+  const category=categories.find(c=>c.id===record.kind);
+  return {id:record.id,date:record.date,author:postText(record.author),kind:record.kind,
+    category:pair(category?.name||record.categoryName||(record.kind==="notice"?"공지":"미분류"),category?.en||record.categoryEn||(record.kind==="notice"?"Notice":"")),
     title:pair(record.title,record.titleEn),paragraphs:[pair(record.summary,record.summaryEn)],rawTitle:[record.title,record.titleEn||record.title]};
 }
 if(published) {
@@ -354,11 +357,23 @@ function blogPreview(){
     <div class="post-list reveal" data-feed>${posts.slice(0,3).map(post=>postCard(post,3)).join("")}</div>
   </section>`;
 }
+function categoryFilters(){
+  if(!feedLoaded)return "";
+  return [{id:"",name:"전체",en:"All"},...categories].map(c=>
+    `<button type="button" data-filter="${postText(c.id)}" aria-pressed="${filterId===c.id}">${postText(t(c.name,c.en||c.name))}</button>`
+  ).join("");
+}
+function filteredPosts(){
+  const selected=posts.filter(p=>!filterId||p.kind===filterId);
+  if(feedLoaded&&!selected.length)return `<p class="empty-category">${t("아직 이곳에 올라온 글이 없어요.","No posts here yet.")}</p>`;
+  return selected.map(post=>postCard(post,2)).join("");
+}
 function blog(){
   return `<section class="wrap subpage blog">
     <div class="label">Write-Up Blog</div><div class="row"><h1>${t("블로그","Blog")}</h1>
     ${offline?"":`<a class="more" href="/write/">${t("글쓰기","Write")}${icon("arrow")}</a>`}</div>
-    <div class="post-list" data-feed>${posts.map(post=>postCard(post,2)).join("")}</div>
+    <div class="filters" role="group" aria-label="${t("카테고리","Categories")}">${categoryFilters()}</div>
+    <div class="post-list" data-feed aria-live="polite">${filteredPosts()}</div>
   </section>`;
 }
 function article(post){
@@ -480,6 +495,15 @@ document.addEventListener("click",e=>{
   if(el?.id==="toggle")return menus($("#nav").classList.contains("open")?"":"nav");
   menus();
   if(!el)return;
+  if(el.hasAttribute("data-filter")){
+    filterId=el.dataset.filter;
+    $$(".filters button").forEach(b=>b.setAttribute("aria-pressed",String(b===el)));
+    $("[data-feed]").innerHTML=filteredPosts();
+    const url=new URL(location.href);
+    if(filterId)url.searchParams.set("category",filterId);else url.searchParams.delete("category");
+    history.replaceState(null,"",url);
+    return;
+  }
   if(el.id==="home-link" && el.href===location.href){
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
@@ -527,9 +551,13 @@ if(!offline && $(".member-preview .stream, .directory")){
   }).catch(()=>{ $(".member-preview .stream, .directory").textContent=t("멤버를 불러오지 못했습니다.","Could not load members."); });
 }
 if(!offline && $("[data-feed]")) {
-  readPublicData("blog/posts.json").then(feed=>{
-    posts.unshift(...feed.map(fromFeed));
+  Promise.all([readPublicData("blog/posts.json"),readPublicData("blog/categories.json").catch(()=>[])]).then(([feed,groups])=>{
+    categories=groups;
+    if(!categories.some(c=>c.id===filterId))filterId="";
+    posts.unshift(...feed.sort((a,b)=>(b.createdAt||b.date).localeCompare(a.createdAt||a.date)).map(fromFeed));
+    feedLoaded=true;
     const homePage=currentRoute()==="";
-    $("[data-feed]").innerHTML=(homePage?posts.slice(0,3):posts).map(p=>postCard(p,homePage?3:2)).join("");
+    if(!homePage)$(".filters").innerHTML=categoryFilters();
+    $("[data-feed]").innerHTML=homePage?posts.slice(0,3).map(p=>postCard(p,3)).join(""):filteredPosts();
   }).catch(()=>{ $("[data-feed]").textContent=t("게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.","Could not load posts. Please try again later."); });
 }

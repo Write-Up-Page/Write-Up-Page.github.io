@@ -1,0 +1,5 @@
+[
+  { "id": "notice", "name": "공지", "en": "Notice" },
+  { "id": "project", "name": "프로젝트", "en": "Project" },
+  { "id": "newsletter", "name": "뉴스레터", "en": "Newsletter" }
+]
