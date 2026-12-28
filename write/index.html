@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>글쓰기 · Write-Up</title>
+<link rel="icon" href="../assets/symbol.png">
+<style>
+@font-face{font-family:Pretendard;src:url('../assets/pretendard.woff2') format('woff2');font-display:swap}
+body{margin:0;background:#faf9f6;color:#17212f;font:16px Pretendard,system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;text-align:center}
+main{width:min(360px,88vw);padding:48px 0}
+img{width:142px}
+h1{font-size:32px;letter-spacing:-.05em;margin:48px 0 12px}
+p{color:#57616d;line-height:1.65;margin:0;word-break:keep-all}
+a{display:inline-block;text-decoration:none;color:#475465;padding:14px;font-size:14px}
+a.login{display:block;margin:34px 0 8px;border-radius:14px;background:#00366b;color:white;font-size:17px;font-weight:650;padding:17px;transition:background .2s}
+a.login:hover{background:#124e89}
+a:focus-visible{outline:3px solid #e7b700;outline-offset:4px}
+</style>
+</head>
+<body>
+<main>
+  <a href="../"><img src="../assets/wordmark.png" alt="Write-Up 홈"></a>
+  <h1>글쓰기</h1>
+  <p>Write-Up-Page 멤버라면 누구나<br>글을 쓰고 내 글을 관리할 수 있어요.</p>
+  <a class="login" href="https://write-up-api.writeup-infosec.workers.dev/auth/login?next=write">GitHub로 로그인</a>
+  <a href="../blog/">블로그로 돌아가기</a>
+</main>
+</body>
+</html>

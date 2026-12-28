@@ -312,6 +312,19 @@ function home(){
 function members(){
   return `<section class="wrap subpage roster"><div class="label">Members</div><h1>${t("멤버","Our members")}</h1><div class="directory">${club.members.map(member).join("")}</div></section>`;
 }
+const published = document.querySelector("#published");
+const postText = text => text.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+function fromFeed(record){
+  if(!/^[0-9a-f]{32}$/.test(record.id)||!/^\d{4}-\d\d-\d\d$/.test(record.date)) throw Error("Invalid post");
+  const pair=value=>[value,value];
+  return {id:record.id,date:record.date,author:postText(record.author),
+    category:record.kind==="notice"?["공지","Notice"]:["멤버 글","Member post"],
+    title:pair(postText(record.title)),paragraphs:[pair(postText(record.summary))],rawTitle:record.title};
+}
+if(published) {
+  posts.unshift(fromFeed(JSON.parse(published.dataset.post)));
+  try{root.dataset.theme=localStorage.getItem("wu-theme")||"light"}catch{}
+}
 function postMeta(post){
   return `<div class="post-meta"><b>${tr(post.category)}</b><time datetime="${post.date}">${post.date.replaceAll("-",".")}</time><span>${post.author}</span></div>`;
 }
@@ -332,20 +345,21 @@ function blogPreview(){
       <div><div class="label">Blog</div><h2>${t("최근 올라온 글","Latest posts")}</h2></div>
       <a class="more" href="${pageHref("blog")}">${t("전체 보기","View all")}${icon("arrow")}</a>
     </div>
-    <div class="post-list reveal">${posts.slice(0,3).map(post=>postCard(post,3)).join("")}</div>
+    <div class="post-list reveal" data-feed>${posts.slice(0,3).map(post=>postCard(post,3)).join("")}</div>
   </section>`;
 }
 function blog(){
   return `<section class="wrap subpage blog">
-    <div class="label">Write-Up Blog</div><h1>${t("블로그","Blog")}</h1>
-    <div class="post-list">${posts.map(post=>postCard(post,2)).join("")}</div>
+    <div class="label">Write-Up Blog</div><div class="row"><h1>${t("블로그","Blog")}</h1>
+    ${offline?"":`<a class="more" href="/write/">${t("글쓰기","Write")}${icon("arrow")}</a>`}</div>
+    <div class="post-list" data-feed>${posts.map(post=>postCard(post,2)).join("")}</div>
   </section>`;
 }
 function article(post){
   return `<article class="wrap subpage article">
     <a class="more crumb" href="${pageHref("blog")}">${icon("arrow",180)}${t("블로그","Blog")}</a>
     <h1>${tr(post.title)}</h1>${postMeta(post)}
-    <div class="post-body">${post.paragraphs.map(pair=>`<p>${tr(pair)}</p>`).join("")}</div>
+    <div class="post-body">${published?published.innerHTML:post.paragraphs.map(pair=>`<p>${tr(pair)}</p>`).join("")}</div>
   </article>`;
 }
 /* Scroll effects */
@@ -423,7 +437,7 @@ function navigate(keepPosition=false){
   chromeView();
   $("#main").innerHTML=post?article(post):({home,members,blog})[page]();
   const titles={members:t("멤버","Members"),blog:t("블로그","Blog"),home:t("정보보안 동아리","Cyber Security Club")};
-  document.title=post?tr(post.title)+" — Write-Up":"Write-Up — "+titles[page];
+  document.title=post?(post.rawTitle||tr(post.title))+" — Write-Up":"Write-Up — "+titles[page];
   const active=pageHref(page==="home"?"":page);
   $$("nav a").find(link=>link.getAttribute("href")===active)?.setAttribute("aria-current","page");
   observe();
@@ -492,3 +506,11 @@ history.scrollRestoration="manual";
 addEventListener("hashchange",openPage);
 motion.addEventListener("change",()=>navigate(true));
 openPage();
+if(!offline && $("[data-feed]")) {
+  fetch(asset("blog/posts.json"),{cache:"no-cache"}).then(response=>response.json()).then(feed=>{
+    if(!feed.length)return;
+    posts.unshift(...feed.map(fromFeed));
+    const homePage=currentRoute()==="";
+    $("[data-feed]").innerHTML=(homePage?posts.slice(0,3):posts).map(p=>postCard(p,homePage?3:2)).join("");
+  }).catch(()=>console.warn("Could not load the latest blog posts."));
+}
