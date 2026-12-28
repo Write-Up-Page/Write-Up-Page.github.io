@@ -8,7 +8,7 @@ const club = {
     ["Sung_1.02"],["FiatLux"],["som"],["Ludivi"]
   ]
 };
-// 2026년 활동 사진. 원본 파일 번호순이며 카카오톡 파일은 끝 번호 19를 사용합니다.
+// 2026년 활동 사진. 화면 순번은 파일명이 아닌 아래 배열 순서로 정합니다.
 const album = [
   ["assets/2026/01.jpg","1학기 오리엔테이션","Spring orientation"],
   ["assets/2026/02.jpg","종민 멘토님 특강","Guest lecture by mentor Jongmin"],
@@ -16,11 +16,11 @@ const album = [
   ["assets/2026/04.jpg","임원진의 일상","Club officers off duty",true],
   ["assets/2026/05.jpg","2학기 OT · 부회장 발표","Fall orientation · Vice president",true],
   ["assets/2026/07.jpg","2학기 OT 뒤풀이","Dinner after fall orientation"],
-  ["assets/2026/08.jpg","선배 특강 뒤풀이","Dinner after a senior member’s talk"],
+  ["assets/2026/11.png","회장 스터디 · 발표","President’s study session · Presentation"],
   ["assets/2026/09.jpg","간식 사는 임원진","Club officers shopping for snacks",true],
   ["assets/2026/10.jpg","부회장이 진행한 스터디","Study session led by the vice president"],
-  ["assets/2026/11.png","회장 스터디 · 발표","President’s study session · Presentation"],
   ["assets/2026/12.png","회장 스터디 · 토론","President’s study session · Discussion"],
+  ["assets/2026/08.jpg","선배 특강 뒤풀이","Dinner after a senior member’s talk"],
   ["assets/2026/13.jpg","회장 스터디 · 실습","President’s study session · Practice"],
   ["assets/2026/14.jpg","종강 CTF","End-of-semester CTF"],
   ["assets/2026/15.jpg","2학기 종강 모임 · 회장 인사","Fall wrap-up · President’s remarks"],
