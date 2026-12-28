@@ -1,7 +1,7 @@
 [
   {
     "id": "welcome",
-    "title": "Write-Up 공식 홈페이지를 열었습니다",
+    "title": "Write-Up 공식 홈페이지 개설 안내",
     "authorId": null,
     "author": "Write-Up",
     "date": "2026-12-28",
@@ -9,7 +9,7 @@
     "kind": "notice",
     "categoryName": "공지",
     "categoryEn": "Notice",
-    "revision": "f25f3ffc0c5b40f3a061432bbc9237d2",
+    "revision": "8b08697da75340b3bceee15032cbf0a5",
     "images": [],
     "summary": "Intro 안녕하세요, 정보보안 동아리 Write-Up입니다. 2023년부터 시작된 Write-Up에서 공식 웹 페이지를 개설하였습니다! 앞으로 이곳에다가 동아리의 프로젝트/스터디",
     "titleEn": "Welcome to the new Write-Up website",
