@@ -31,7 +31,7 @@ function chromeView(){
   $("#bar").innerHTML=brand()+`
     <div class="tools">
       <nav id="nav" aria-label="${t('메인 메뉴','Main navigation')}">
-        <a href="#home" id="home-link">HOME</a><a href="#members">MEMBERS</a>
+        <a href="#home" id="home-link">HOME</a><a href="#members">MEMBERS</a><a href="#blog">BLOG</a>
       </nav>
       <div class="lang">
         <button class="lang-btn" id="lang" aria-label="${t('언어 선택','Choose language')}" aria-expanded="false" aria-controls="languages">${icon("globe")}${t("KR","EN")}${icon("chev")}</button>
@@ -258,10 +258,46 @@ function home(){
     </div>
     ${scene()}</div>
     <a class="scroll" href="#about" aria-label="${t('개요로 이동','Scroll to overview')}"><span>Scroll down</span>${icon("chev")}</a>
-  </section>${about()}${memberPreview()}`;
+  </section>${about()}${memberPreview()}${blogPreview()}`;
 }
 function members(){
   return `<section class="wrap subpage roster"><div class="label">Members</div><h1>${t("멤버","Our members")}</h1><div class="directory">${club.members.map(member).join("")}</div></section>`;
+}
+function postMeta(post){
+  return `<div class="post-meta"><b>${tr(post.category)}</b><time datetime="${post.date}">${post.date.replaceAll("-",".")}</time><span>${post.author}</span></div>`;
+}
+function postCard(post,level){
+  return `<a class="post-card" href="#post/${post.id}">
+    <div class="post-cover"><img src="${post.cover||club.artwork}" loading="lazy" alt=""></div>
+    <div>${postMeta(post)}
+      <h${level}>${tr(post.title)}</h${level}>
+      <p>${tr(post.paragraphs[0])}</p>
+      <span class="more">${t("글 읽기","Read post")}${icon("arrow")}</span>
+    </div>
+  </a>`;
+}
+function blogPreview(){
+  if(!posts.length)return "";
+  return `<section class="wrap section">
+    <div class="row reveal left">
+      <div><div class="label">Blog</div><h2>${t("최근 올라온 글","Latest posts")}</h2></div>
+      <a class="more" href="#blog">${t("전체 보기","View all")}${icon("arrow")}</a>
+    </div>
+    <div class="post-list reveal">${posts.slice(0,3).map(post=>postCard(post,3)).join("")}</div>
+  </section>`;
+}
+function blog(){
+  return `<section class="wrap subpage blog">
+    <div class="label">Write-Up Blog</div><h1>${t("블로그","Blog")}</h1>
+    <div class="post-list">${posts.map(post=>postCard(post,2)).join("")}</div>
+  </section>`;
+}
+function article(post){
+  return `<article class="wrap subpage article">
+    <a class="more crumb" href="#blog">${icon("arrow",180)}${t("블로그","Blog")}</a>
+    <h1>${tr(post.title)}</h1>${postMeta(post)}
+    <div class="post-body">${post.paragraphs.map(pair=>`<p>${tr(pair)}</p>`).join("")}</div>
+  </article>`;
 }
 /* Scroll effects */
 let observer,memberObserver,years=[],last=-1;
@@ -331,15 +367,17 @@ function go(target,smooth=true){
 }
 function navigate(keepPosition=false){
   const id=location.hash.slice(1);
-  const page=id==="members"?"members":"home";
+  const post=posts.find(item=>id==="post/"+item.id);
+  const page=id==="members"?"members":id==="blog"||post?"blog":"home";
   const wasHome=!!$(".hero");
   const keepHome=wasHome&&page==="home"&&!keepPosition;
   const y=scrollY;
   if(!keepHome){
     stopGallery?.();
     chromeView();
-    $("#main").innerHTML=page==="members"?members():home();
-    document.title="Write-Up — "+(page==="members"?t("멤버","Members"):t("정보보안 동아리","Cyber Security Club"));
+    $("#main").innerHTML=post?article(post):({home,members,blog})[page]();
+    const titles={members:t("멤버","Members"),blog:t("블로그","Blog"),home:t("정보보안 동아리","Cyber Security Club")};
+    document.title=post?tr(post.title)+" — Write-Up":"Write-Up — "+titles[page];
     $('nav a[href="#'+page+'"]').setAttribute("aria-current","page");
     observe();
   }
