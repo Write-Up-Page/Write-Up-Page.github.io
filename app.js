@@ -323,7 +323,7 @@ const postText = text => text.replaceAll("&","&amp;").replaceAll("<","&lt;").rep
 function fromFeed(record){
   if(!/^(?:welcome|[0-9a-f]{32})$/.test(record.id)||!/^\d{4}-\d\d-\d\d$/.test(record.date)) throw Error("Invalid post");
   const pair=(value,enValue)=>[postText(value),postText(enValue||value)];
-  return {id:record.id,date:record.date,author:postText(record.author),
+  return {id:record.id,date:record.date,author:postText(record.author),pinned:record.kind==="notice",
     category:record.kind==="notice"?["공지","Notice"]:record.id==="welcome"?["소식","News"]:["멤버 글","Member post"],
     title:pair(record.title,record.titleEn),paragraphs:[pair(record.summary,record.summaryEn)],rawTitle:[record.title,record.titleEn||record.title]};
 }
@@ -332,7 +332,8 @@ if(published) {
   try{root.dataset.theme=localStorage.getItem("wu-theme")||"light"}catch{}
 }
 function postMeta(post){
-  return `<div class="post-meta"><b>${tr(post.category)}</b><time datetime="${post.date}">${post.date.replaceAll("-",".")}</time><span>${post.author}</span></div>`;
+  const label=post.pinned?`<b class="pinned"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3l7 7m-1-1-5 5v4l-2 2-9-9 2-2h4l5-5M9 15l-6 6"/></svg>${t("공지 · 상단 고정","Pinned notice")}</b>`:`<b>${tr(post.category)}</b>`;
+  return `<div class="post-meta">${label}<time datetime="${post.date}">${post.date.replaceAll("-",".")}</time><span>${post.author}</span></div>`;
 }
 function postCard(post,level){
   return `<a class="post-card" href="${pageHref("blog/"+post.id)}">
