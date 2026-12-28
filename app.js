@@ -15,7 +15,7 @@ function eventsFor(year){
 }
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement, motion=matchMedia("(prefers-reduced-motion: reduce)");
-let en=false, category=0;
+let en=false;
 try { en=localStorage.getItem("wu-lang")==="en" } catch {}
 function save(key,value){try{localStorage.setItem("wu-"+key,value)}catch{}}
 const t=(ko,english)=>en?english:ko, tr=pair=>pair[+en];
@@ -31,7 +31,7 @@ function chromeView(){
   $("#bar").innerHTML=brand()+`
     <div class="tools">
       <nav id="nav" aria-label="${t('메인 메뉴','Main navigation')}">
-        <a href="#home" id="home-link">HOME</a><a href="#members">MEMBERS</a><a href="#blog">BLOG</a>
+        <a href="#home" id="home-link">HOME</a><a href="#members">MEMBERS</a>
       </nav>
       <div class="lang">
         <button class="lang-btn" id="lang" aria-label="${t('언어 선택','Choose language')}" aria-expanded="false" aria-controls="languages">${icon("globe")}${t("KR","EN")}${icon("chev")}</button>
@@ -44,7 +44,7 @@ function chromeView(){
       <button class="icon menu-toggle" id="toggle" aria-expanded="false" aria-label="${t('메뉴','Menu')}" aria-controls="nav">${icon("bars")}</button>
     </div>`;
   themeButton();
-  $("#foot").innerHTML=`<div>${brand()}<p>© ${new Date().getFullYear()} ${club.name}</p></div>
+  $("#foot").innerHTML=`<div>${brand()}<p>© ${club.name}. All rights reserved.</p></div>
     <button class="icon top" aria-label="${t('맨 위로','Back to top')}">${icon("arrow",-90)}</button>`;
 }
 function scene(){
@@ -72,47 +72,33 @@ function scene(){
       <circle cx="50" cy="51" r="4" fill="white"/><path d="M50 51v9" stroke="white" stroke-width="4" stroke-linecap="round"/>
     </svg></div></div>`;
 }
-let slide=0, playing=!motion.matches, stopGallery;
+let slide=0, stopGallery;
 function gallery(){
-  const bar=large=>`
+  return `<div class="album" role="group" aria-label="${t("2026년 활동 사진","2026 activity photos")}">
+    <div class="frame">
+      <img class="backdrop" alt="" hidden><img class="shot" alt="" loading="lazy">
+    </div>
     <div class="album-bar">
       <div class="caption"><b>2026</b> &nbsp;·&nbsp; <span class="counter"></span> / ${album.length}</div>
       <div class="controls">
         <button class="icon" data-step="-1" aria-label="${t("이전 사진","Previous photo")}">${icon("chev",90)}</button>
-        ${large?"":'<button class="icon" data-play></button>'}
         <button class="icon" data-step="1" aria-label="${t("다음 사진","Next photo")}">${icon("chev",-90)}</button>
-        ${large?`<button class="icon" data-close aria-label="${t("닫기","Close")}" autofocus>${icon("close")}</button>`:""}
       </div>
-    </div>`;
-  const label=t("2026년 활동 사진","2026 activity photos");
-  return `<div class="album" role="group" aria-label="${label}">
-    <button class="frame" aria-haspopup="dialog" aria-label="${t("사진 크게 보기","Enlarge photo")}">
-      <img class="backdrop" alt="" hidden><img class="shot" alt="" loading="lazy">
-      <span class="expand">${icon("expand")}</span>
-    </button>
-    ${bar(false)}
-    <dialog class="viewer" aria-label="${label}">
-      ${bar(true)}
-      <img class="shot" alt="">
-      <div class="film"></div>
-    </dialog>
+    </div>
   </div>`;
 }
 function initGallery(){
   const box=$(".album");
   if(!box)return;
-  const frame=$(".frame"), small=$(".frame .shot"), back=$(".backdrop"), viewer=$(".viewer");
-  const full=$(".viewer .shot"), film=$(".film"), play=$("[data-play]");
+  const frame=$(".frame"), small=$(".frame .shot"), back=$(".backdrop");
   let visible=false,timer,swipe;
   function schedule(){
     clearInterval(timer);
-    play.innerHTML=icon(playing?"pause":"play");
-    play.ariaLabel=playing?t("사진 일시 정지","Pause slideshow"):t("사진 자동 재생","Play slideshow");
-    if(visible && playing && !viewer.open && !document.hidden)
+    if(visible && !motion.matches && !document.hidden)
       timer=setInterval(()=>show(slide+1),2500);
   }
   function show(index){
-    if(index!==slide && !viewer.open && !motion.matches && small.naturalWidth){
+    if(index!==slide && !motion.matches && small.naturalWidth){
       const previous=small.cloneNode();
       previous.alt="";
       small.after(previous);
@@ -126,56 +112,31 @@ function initGallery(){
     if(portrait)back.src=src;
     small.src=src;
     small.alt=name;
-    frame.ariaLabel=t("사진 크게 보기","Enlarge photo")+" · "+name;
-    $$(".album .counter").forEach(el=>el.textContent=n);
-    if(viewer.open){
-      full.src=src;
-      full.alt=name;
-      film.querySelector("[aria-current]")?.removeAttribute("aria-current");
-      const current=film.children[slide];
-      current.setAttribute("aria-current","true");
-      if(film.contains(document.activeElement))current.focus({preventScroll:true});
-      film.scrollTo({left:current.offsetLeft-film.offsetLeft+(current.offsetWidth-film.clientWidth)/2,behavior:behavior()});
-    }
+    $(".album .counter").textContent=n;
   }
   function select(index){
-    playing=false;
     show(index);
     schedule();
   }
-  box.addEventListener("click",e=>{
-    if(e.target===viewer || e.target.closest("[data-close]"))return viewer.close();
-    const btn=e.target.closest("button");
-    if(!btn)return;
-    if(btn===play){playing=!playing;schedule()}
-    else if(btn===frame){
-      if(!film.children.length)film.innerHTML=album.map(({src,title},i)=>
-        `<button data-slide="${i}" aria-label="${i+1} · ${tr(title)}"><img src="${src}" alt=""></button>`).join("");
-      viewer.showModal();
-      show(slide);
-      schedule();
-    }else if(btn.dataset.step)select(slide+Number(btn.dataset.step));
-    else if(btn.dataset.slide)select(Number(btn.dataset.slide));
-  });
-  viewer.addEventListener("close",schedule);
+  for(const button of box.querySelectorAll("[data-step]")){
+    button.addEventListener("click",()=>select(slide+Number(button.dataset.step)));
+  }
   box.addEventListener("keydown",e=>{
     if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
       e.preventDefault();
       select(slide+(e.key==="ArrowLeft"?-1:1));
     }
   });
-  for(const img of [frame,full]){
-    img.addEventListener("touchstart",e=>{swipe=e.touches.length===1?e.touches[0]:null},{passive:true});
-    img.addEventListener("touchend",e=>{
-      if(!swipe)return;
-      const end=e.changedTouches[0], dx=end.clientX-swipe.clientX, dy=end.clientY-swipe.clientY;
-      swipe=null;
-      if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.4){
-        if(e.cancelable)e.preventDefault();
-        select(slide+(dx<0?1:-1));
-      }
-    },{passive:false});
-  }
+  frame.addEventListener("touchstart",e=>{swipe=e.touches.length===1?e.touches[0]:null},{passive:true});
+  frame.addEventListener("touchend",e=>{
+    if(!swipe)return;
+    const end=e.changedTouches[0], dx=end.clientX-swipe.clientX, dy=end.clientY-swipe.clientY;
+    swipe=null;
+    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.4){
+      if(e.cancelable)e.preventDefault();
+      select(slide+(dx<0?1:-1));
+    }
+  },{passive:false});
   show(slide);
   schedule();
   const visibility="IntersectionObserver" in window?new IntersectionObserver(([entry])=>{
@@ -236,46 +197,24 @@ function member([name,role=0],index){
   return `<div class="person"><svg aria-hidden="true" viewBox="0 0 5 5" class="ident" style="--pixel:${color}"><path fill="currentColor" d="${shape}"/></svg>
     <div><b>${name}</b><p>${t(["멤버","회장","부회장"],["Member","President","Vice President"])[role]}</p></div></div>`;
 }
-function cover(key){
-  let picture;
-  const photo=album.find(p=>p.id===key);
-  if(photo)picture=`<img loading="lazy" src="${photo.src}" alt="${tr(photo.title)}">`;
-  else {
-    const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
-    const graphics={
-      lines:()=>`<rect width="600" height="360" fill="var(--navy)"/>${repeat(32,i=>`<path d="M-10 ${85+i*9}C180 ${-130+i*18} 300 ${500-i*12} 620 ${60+i*6}" fill="none" stroke="${i===24?'var(--gold)':'#e2f6ff'}" stroke-width="2" opacity="${.4+i/60}"/>`)}`,
-      dots:()=>`<rect width="600" height="360" fill="#101c33"/>${repeat(18,y=>repeat(30,x=>`<circle cx="${x*21}" cy="${y*21}" r="${5+4.8*Math.cos(Math.hypot(x-14,y-8)*.72)}" fill="${x===14&&y===8?'var(--gold)':x+y<20?'#91b9da':'#346a9e'}"/>`))}`,
-      stack:()=>`<rect width="600" height="360" fill="#dfe9f2"/>${repeat(7,i=>`<path d="M300 ${134-i*18}l178 104-178 104-178-104z" fill="hsl(211,75%,${24+i*7}%)" stroke="white" stroke-width="2"/>`)}`
-    };
-    picture=`<svg aria-hidden="true" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice">${graphics[key]()}</svg>`;
-  }
-  return `<span class="cover">${picture}</span>`;
-}
-function meta(p){return `<div class="meta"><b>${tr(categories[p.cat])}</b><span>${p.date}</span><span>${p.by}</span></div>`}
-function card(p,preview=false){
-  return `<a class="post" href="#post/${p.id}">${cover(p.cover)}${meta(p)}<h3>${tr(p.title)}</h3>${preview?"":`<p>${tr(p.text[0])}</p>`}</a>`;
-}
-function preview(id){
-  const people=id==="members";
-  const cards=people?club.members.map(member):posts.map(p=>card(p,true));
-  if(people){
-    // Wrap two members above the president without reordering the directory.
-    const lead=club.members.findIndex(([name])=>name==="amier_ge");
-    const start=Math.max(lead,0)-2;
-    cards.push(...cards.splice(0,(start+cards.length)%cards.length));
-  }
+function memberPreview(){
+  const cards=club.members.map(member);
+  // Place two members above the president so the first view stays centered.
+  const lead=club.members.findIndex(([,role])=>role===1);
+  const start=Math.max(lead,0)-2;
+  cards.push(...cards.splice(0,(start+cards.length)%cards.length));
   const items=cards.join("");
-  return `<section class="section ${people?'secondary':''}">
-    <div class="${people?'member-preview':'blog-preview'}">
-    <div class="row wrap reveal ${people?'left':'right'}">
-      <div><div class="label">${id}</div><h2>${people?t("함께하는 멤버들","Our members"):t("최근 올라온 글","Recent posts")}</h2></div>
+  return `<section class="section secondary">
+    <div class="member-preview">
+    <div class="row wrap reveal left">
+      <div><div class="label">Members</div><h2>${t("함께하는 멤버들","Our members")}</h2></div>
       <div class="controls">
         <button class="icon motion" ${motion.matches?'hidden':''} aria-label="${t('일시 정지','Pause')}" aria-pressed="false">${icon("pause")}</button>
-        <a class="more" href="#${id}">${t("전체 보기","View all")}${icon("arrow")}</a>
+        <a class="more" href="#members">${t("전체 보기","View all")}${icon("arrow")}</a>
       </div>
     </div>
     <div class="streams reveal ${motion.matches?'manual':''}">
-        <div class="stream"><div class="track" style="--speed:${people?cards.length*3.2:68}s"><div class="batch">${items}</div><div class="batch" aria-hidden="true">${items.replaceAll('<a ','<a tabindex="-1" ')}</div></div></div>
+        <div class="stream"><div class="track" style="--speed:${cards.length*3.2}s"><div class="batch">${items}</div><div class="batch" aria-hidden="true">${items}</div></div></div>
     </div>
     </div>
   </section>`;
@@ -290,22 +229,10 @@ function home(){
     </div>
     ${scene()}</div>
     <a class="scroll" href="#about" aria-label="${t('개요로 이동','Scroll to overview')}"><span>Scroll down</span>${icon("chev")}</a>
-  </section>${about()}${preview("members")}${preview("blog")}`;
+  </section>${about()}${memberPreview()}`;
 }
 function members(){
   return `<section class="wrap subpage roster"><div class="label">Members</div><h1>${t("멤버","Our members")}</h1><div class="directory">${club.members.map(member).join("")}</div></section>`;
-}
-function postList(){return posts.filter(p=>!category||p.cat===category).map(p=>card(p)).join("")}
-function blog(){
-  return `<section class="wrap subpage"><div class="label">Write-Up Blog</div><h1>${t("블로그","Blog")}</h1>
-    <p class="lead">${t("Write-Up의 연구와 활동 소식을 전합니다.","Research, activities and news from Write-Up.")}</p>
-    <div class="filters">${categories.map((c,i)=>`<button data-cat="${i}" aria-pressed="${category===i}">${tr(c)}</button>`).join("")}</div>
-    <div class="posts" aria-live="polite">${postList()}</div></section>`;
-}
-function detail(p){
-  return `<article class="wrap subpage"><a href="#blog" class="crumb">${icon("arrow",180)}${t("블로그","Blog")}</a>
-    ${meta(p)}<h1>${tr(p.title)}</h1>${cover(p.cover)}${p.text.map(pair=>`<p>${tr(pair)}</p>`).join("")}
-    <a href="#blog" class="more">${t("목록으로 돌아가기","Back to blog")}${icon("arrow")}</a></article>`;
 }
 /* Scroll effects */
 let observer,memberObserver,years=[],last=-1;
@@ -375,17 +302,16 @@ function go(target,smooth=true){
 }
 function navigate(keepPosition=false){
   const id=location.hash.slice(1);
-  const post=posts.find(p=>id==="post/"+p.id);
-  const page=post?"post":["members","blog"].includes(id)?id:"home";
+  const page=id==="members"?"members":"home";
   const wasHome=!!$(".hero");
   const keepHome=wasHome&&page==="home"&&!keepPosition;
   const y=scrollY;
   if(!keepHome){
     stopGallery?.();
     chromeView();
-    $("#main").innerHTML=post?detail(post):({members,blog,home})[page]();
-    document.title=post?tr(post.title)+" — Write-Up":"Write-Up — "+({members:t("멤버","Members"),blog:t("블로그","Blog"),home:t("정보보안 동아리","Cyber Security Club")})[page];
-    $('nav a[href="#'+(post?'blog':page)+'"]').setAttribute("aria-current","page");
+    $("#main").innerHTML=page==="members"?members():home();
+    document.title="Write-Up — "+(page==="members"?t("멤버","Members"):t("정보보안 동아리","Cyber Security Club"));
+    $('nav a[href="#'+page+'"]').setAttribute("aria-current","page");
     observe();
   }
   if(keepPosition)scrollTo(0,y);
@@ -418,11 +344,6 @@ document.addEventListener("click",e=>{
   }else if(el.dataset.lang){
     en=el.dataset.lang==="en";save("lang",el.dataset.lang);
     navigate(true);$("#lang").focus({preventScroll:true});
-  }else if(el.dataset.cat!==undefined){
-    category=+el.dataset.cat;
-    $$(".filters button").forEach(b=>b.setAttribute("aria-pressed",el===b));
-    $(".posts").innerHTML=postList();
-    if(!motion.matches)$(".posts").animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:350,easing:"ease-out"});
   }else if(el.classList.contains("motion")){
     const streams=el.closest("section").querySelector(".streams");
     const stopped=streams.classList.toggle("stopped");
@@ -446,5 +367,5 @@ document.addEventListener("keydown",e=>{
 });
 history.scrollRestoration="manual";
 addEventListener("hashchange",()=>navigate());
-motion.addEventListener("change",()=>{playing=!motion.matches;navigate(true)});
+motion.addEventListener("change",()=>navigate(true));
 navigate();
