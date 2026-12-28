@@ -349,7 +349,7 @@ function postCard(post,level,copy=false){
   </a>`;
 }
 function latestPosts(){
-  const latest=posts.slice(0,3);
+  const latest=posts.slice(0,4);
   if(!latest.length)return feedLoaded?`<p class="empty-category">${t("아직 올라온 글이 없어요.","No posts yet.")}</p>`:"";
   const batch=copy=>`<div class="batch"${copy?' aria-hidden="true"':''}>${latest.map(post=>postCard(post,3,copy)).join("")}</div>`;
   return `<div class="track" style="--speed:${latest.length*11}s">${batch(false)}${latest.length>1&&!motion.matches?batch(true):""}</div>`;
