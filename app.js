@@ -326,7 +326,9 @@ function fromFeed(record){
   if(!/^(?:welcome|[0-9a-f]{32})$/.test(record.id)||!/^\d{4}-\d\d-\d\d$/.test(record.date)) throw Error("Invalid post");
   const pair=(value,enValue)=>[postText(value),postText(enValue||value)];
   const category=categories.find(c=>c.id===record.kind);
-  return {id:record.id,date:record.date,author:postText(record.author),kind:record.kind,
+  const cover=/^[a-f0-9]{32}\.webp$/.test(record.cover)&&record.images?.includes(record.cover)
+    ? "blog/"+record.id+"/"+record.cover : null;
+  return {id:record.id,date:record.date,author:postText(record.author),kind:record.kind,cover,
     category:pair(category?.name||record.categoryName||(record.kind==="notice"?"공지":"미분류"),category?.en||record.categoryEn||(record.kind==="notice"?"Notice":"")),
     title:pair(record.title,record.titleEn),paragraphs:[pair(record.summary,record.summaryEn)],rawTitle:[record.title,record.titleEn||record.title]};
 }
@@ -340,7 +342,7 @@ function postMeta(post){
 }
 function postCard(post,level){
   return `<a class="post-card" href="${pageHref("blog/"+post.id)}">
-    <div class="post-cover"><img src="${asset(post.cover||club.artwork)}" loading="lazy" alt=""></div>
+    <div class="post-cover${post.cover?' has-photo':''}"><img src="${asset(post.cover||club.artwork)}" loading="lazy" alt=""></div>
     <div>${postMeta(post)}
       <h${level}>${tr(post.title)}</h${level}>
       <p>${tr(post.paragraphs[0])}</p>
