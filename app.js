@@ -281,7 +281,7 @@ function memberTrack(){
   const start=Math.max(lead,0)-2;
   cards.push(...cards.splice(0,(start+cards.length)%cards.length));
   const items=cards.join("");
-  return `<div class="track" style="--speed:${cards.length*3.2}s"><div class="batch">${items}</div><div class="batch" aria-hidden="true">${items}</div></div>`;
+  return `<div class="track" style="--speed:${cards.length*2.5}s"><div class="batch">${items}</div><div class="batch" aria-hidden="true">${items}</div></div>`;
 }
 function memberPreview(){
   return `<section class="section secondary">
