@@ -241,12 +241,10 @@ function about(){
     <div class="reveal">
       <div class="label">About us</div>
       <h2>Write-Up</h2>
-      <p class="intro">${t(`Write-Up은 정보보안과 해킹을 좋아하는 사람들이<br>
-        ${club.since}년에 모여 만든 동아리입니다.<br>
-        관심 있는 주제를 함께 연구하고<br>
-        다양한 프로젝트와 대회에 참여합니다.`,
-        `We founded Write-Up in ${club.since} to bring together people<br>
-        who share a passion for cybersecurity and hacking.<br>
+      <p class="intro">${t(`Write-Up은 수원대학교의 정보보안과 해킹을 좋아하는 사람들이 ${club.since}년에 모여 만든 동아리입니다.<br>
+        관심 있는 주제를 함께 연구하고 다양한 프로젝트와 대회에 참여합니다.`,
+        `Write-Up was founded at the University of Suwon in ${club.since}<br>
+        by people who share a passion for cybersecurity and hacking.<br>
         We explore research questions that interest us,<br>
         collaborate on projects and take part in competitions.`)}</p>
       <div class="location">${icon("pin")}${tr(club.location)}</div>
