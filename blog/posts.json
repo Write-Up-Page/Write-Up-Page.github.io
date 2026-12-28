@@ -5,11 +5,14 @@
     "authorId": null,
     "author": "Write-Up",
     "date": "2026-12-28",
+    "createdAt": "2026-12-28",
     "kind": "notice",
-    "revision": "c965bb3ceae74ffcaf47c998a53d22a4",
+    "categoryName": "공지",
+    "categoryEn": "Notice",
+    "revision": "f25f3ffc0c5b40f3a061432bbc9237d2",
     "images": [],
-    "summary": "안녕하세요, 정보보안 동아리 Write-Up입니다.\r\n\r\n2023년, 정보보안과 해킹을 좋아하는 사람들이 모여 Write-Up을 시작했습니다. 그동안 함께한 활동과 멤버들을 소개하",
+    "summary": "Intro 안녕하세요, 정보보안 동아리 Write-Up입니다. 2023년부터 시작된 Write-Up에서 공식 웹 페이지를 개설하였습니다! 앞으로 이곳에다가 동아리의 프로젝트/스터디",
     "titleEn": "Welcome to the new Write-Up website",
-    "summaryEn": "Hello from Write-Up, our university cybersecurity club!\r"
+    "summaryEn": "Intro Hello, we are Write-Up, a cybersecurity club! Founded in 2023, Write-Up is excited to announce"
   }
 ]
