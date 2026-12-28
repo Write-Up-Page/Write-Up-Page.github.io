@@ -273,15 +273,19 @@ function member([name,role=0],index){
   }
   const color=["var(--blue)","#bb9100","#3476ab","#627685","#467d9c","#57779b"][index%6];
   return `<div class="person"><svg aria-hidden="true" viewBox="0 0 5 5" class="ident" style="--pixel:${color}"><path fill="currentColor" d="${shape}"/></svg>
-    <div><b>${name}</b><p>${t(["멤버","회장","부회장"],["Member","President","Vice President"])[role]}</p></div></div>`;
+    <div><b>${postText(name)}</b><p>${t(["멤버","회장","부회장"],["Member","President","Vice President"])[role]}</p></div></div>`;
 }
-function memberPreview(){
+function memberTrack(){
   const cards=club.members.map(member);
+  if(!cards.length)return "";
   // Place two members above the president so the first view stays centered.
   const lead=club.members.findIndex(([,role])=>role===1);
   const start=Math.max(lead,0)-2;
   cards.push(...cards.splice(0,(start+cards.length)%cards.length));
   const items=cards.join("");
+  return `<div class="track" style="--speed:${cards.length*3.2}s"><div class="batch">${items}</div><div class="batch" aria-hidden="true">${items}</div></div>`;
+}
+function memberPreview(){
   return `<section class="section secondary">
     <div class="member-preview">
     <div class="row wrap reveal left">
@@ -292,7 +296,7 @@ function memberPreview(){
       </div>
     </div>
     <div class="streams reveal ${motion.matches?'manual':''}">
-        <div class="stream"><div class="track" style="--speed:${cards.length*3.2}s"><div class="batch">${items}</div><div class="batch" aria-hidden="true">${items}</div></div></div>
+        <div class="stream">${memberTrack()}</div>
     </div>
     </div>
   </section>`;
@@ -312,14 +316,16 @@ function home(){
 function members(){
   return `<section class="wrap subpage roster"><div class="label">Members</div><h1>${t("멤버","Our members")}</h1><div class="directory">${club.members.map(member).join("")}</div></section>`;
 }
+const posts=[];
 const published = document.querySelector("#published");
+const publishedEn = document.querySelector("#published-en");
 const postText = text => text.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 function fromFeed(record){
-  if(!/^[0-9a-f]{32}$/.test(record.id)||!/^\d{4}-\d\d-\d\d$/.test(record.date)) throw Error("Invalid post");
-  const pair=value=>[value,value];
+  if(!/^(?:welcome|[0-9a-f]{32})$/.test(record.id)||!/^\d{4}-\d\d-\d\d$/.test(record.date)) throw Error("Invalid post");
+  const pair=(value,enValue)=>[postText(value),postText(enValue||value)];
   return {id:record.id,date:record.date,author:postText(record.author),
-    category:record.kind==="notice"?["공지","Notice"]:["멤버 글","Member post"],
-    title:pair(postText(record.title)),paragraphs:[pair(postText(record.summary))],rawTitle:record.title};
+    category:record.kind==="notice"?["공지","Notice"]:record.id==="welcome"?["소식","News"]:["멤버 글","Member post"],
+    title:pair(record.title,record.titleEn),paragraphs:[pair(record.summary,record.summaryEn)],rawTitle:[record.title,record.titleEn||record.title]};
 }
 if(published) {
   posts.unshift(fromFeed(JSON.parse(published.dataset.post)));
@@ -339,7 +345,6 @@ function postCard(post,level){
   </a>`;
 }
 function blogPreview(){
-  if(!posts.length)return "";
   return `<section class="wrap section">
     <div class="row reveal left">
       <div><div class="label">Blog</div><h2>${t("최근 올라온 글","Latest posts")}</h2></div>
@@ -359,7 +364,7 @@ function article(post){
   return `<article class="wrap subpage article">
     <a class="more crumb" href="${pageHref("blog")}">${icon("arrow",180)}${t("블로그","Blog")}</a>
     <h1>${tr(post.title)}</h1>${postMeta(post)}
-    <div class="post-body">${published?published.innerHTML:post.paragraphs.map(pair=>`<p>${tr(pair)}</p>`).join("")}</div>
+    <div class="post-body">${published?(en&&publishedEn?publishedEn:published).innerHTML:post.paragraphs.map(pair=>`<p>${tr(pair)}</p>`).join("")}</div>
   </article>`;
 }
 /* Scroll effects */
@@ -437,7 +442,7 @@ function navigate(keepPosition=false){
   chromeView();
   $("#main").innerHTML=post?article(post):({home,members,blog})[page]();
   const titles={members:t("멤버","Members"),blog:t("블로그","Blog"),home:t("정보보안 동아리","Cyber Security Club")};
-  document.title=post?(post.rawTitle||tr(post.title))+" — Write-Up":"Write-Up — "+titles[page];
+  document.title=post?tr(post.rawTitle||post.title)+" — Write-Up":"Write-Up — "+titles[page];
   const active=pageHref(page==="home"?"":page);
   $$("nav a").find(link=>link.getAttribute("href")===active)?.setAttribute("aria-current","page");
   observe();
@@ -449,7 +454,7 @@ function navigate(keepPosition=false){
 function openPage(){
   const hash=location.hash.slice(1);
   const legacy={home:"",about:"",member:"members",members:"members",blog:"blog"};
-  const oldPost=posts.find(item=>hash==="post/"+item.id);
+  const oldPost=/^post\/(welcome|[0-9a-f]{32})$/.test(hash)?{id:hash.slice(5)}:null;
   if(oldPost||Object.hasOwn(legacy,hash)){
     const route=oldPost?"blog/"+oldPost.id:legacy[hash];
     if(route!==currentRoute()){
@@ -506,11 +511,24 @@ history.scrollRestoration="manual";
 addEventListener("hashchange",openPage);
 motion.addEventListener("change",()=>navigate(true));
 openPage();
+async function readPublicData(path) {
+  const response=await fetch(asset(path),{cache:"no-cache"});
+  if(!response.ok)throw Error('Content unavailable');
+  return response.json();
+}
+if(!offline && $(".member-preview .stream, .directory")){
+  readPublicData("members/roster.json").then(rows=>{
+    club.members=rows;
+    const directory=$(".directory");
+    if(directory) directory.innerHTML=rows.map(member).join("");
+    const stream=$(".member-preview .stream");
+    if(stream) stream.innerHTML=memberTrack();
+  }).catch(()=>{ $(".member-preview .stream, .directory").textContent=t("멤버를 불러오지 못했습니다.","Could not load members."); });
+}
 if(!offline && $("[data-feed]")) {
-  fetch(asset("blog/posts.json"),{cache:"no-cache"}).then(response=>response.json()).then(feed=>{
-    if(!feed.length)return;
+  readPublicData("blog/posts.json").then(feed=>{
     posts.unshift(...feed.map(fromFeed));
     const homePage=currentRoute()==="";
     $("[data-feed]").innerHTML=(homePage?posts.slice(0,3):posts).map(p=>postCard(p,homePage?3:2)).join("");
-  }).catch(()=>console.warn("Could not load the latest blog posts."));
+  }).catch(()=>{ $("[data-feed]").textContent=t("게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.","Could not load posts. Please try again later."); });
 }

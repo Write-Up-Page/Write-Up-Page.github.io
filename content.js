@@ -1,12 +1,8 @@
-// 닉네임 뒤의 숫자는 1이 회장, 2가 부회장입니다. 일반 멤버는 숫자를 생략합니다.
 const club = {
   name:"Write-Up", logo:"assets/wordmark.png", artwork:"assets/writeup-3d.png",
   since:2023,
   location:["ICT 융합대학 519호","College of ICT Convergence, Room 519"],
-  members:[
-    ["amier_ge",1],["hyeni",2],["l2e.jy"],["suehah"],["sent1nel0x"],
-    ["Sung_1.02"],["FiatLux"],["som"],["Ludivi"]
-  ]
+  members:[]
 };
 // 2026년 활동 사진. 화면 순번은 파일명이 아닌 아래 배열 순서로 정합니다.
 const album = [
@@ -57,17 +53,4 @@ const historyEntries = [
   [2024,["세종대학교 창업캠프 창업아이템 경진대회","Sejong University Startup Camp Business Idea Competition"],[["최우수상","Top Excellence Award"]]],
   [club.since,["정보보안 동아리 Write-Up 창설","Founded the Write-Up cybersecurity club"]],
   [null,["경영혁신 대학생 공모전","University Business Innovation Contest"],[["장려상","Encouragement Award"]]]
-];
-
-// 새 글은 배열 맨 앞에 추가합니다. id는 게시글 주소에 사용됩니다.
-const posts=[
-  {
-    id:"welcome", date:"2026-12-28", author:"Write-Up", category:["소식","News"],
-    title:["Write-Up 공식 홈페이지를 열었습니다","Welcome to the new Write-Up website"],
-    paragraphs:[
-      ["안녕하세요, 정보보안 동아리 Write-Up입니다.","Hello from Write-Up, our university cybersecurity club!"],
-      ["2023년, 정보보안과 해킹을 좋아하는 사람들이 모여 Write-Up을 시작했습니다. 그동안 함께한 활동과 멤버들을 소개하고 싶어 공식 홈페이지를 열었습니다.","We started Write-Up in 2023 as a group of students who love cybersecurity and hacking. We built this website to introduce our members and share what we’ve done together."],
-      ["앞으로 이곳에 스터디에서 배운 것들, 프로젝트를 진행하며 마주친 고민, 대회에 다녀온 이야기를 하나씩 남기겠습니다. 찾아주셔서 감사합니다!","On this blog, we’ll share what we learn in our study groups, the questions we run into during projects, and stories from competitions. Thanks for stopping by!"]
-    ]
-  }
 ];
