@@ -20,24 +20,6 @@
     "shareImage": "bd397489027b4a9999bc95bc74eef252.jpg"
   },
   {
-    "id": "4c60748ba5614e1bbe885a1a96c7b0d2",
-    "title": "톱치",
-    "authorId": 216417325,
-    "author": "c1avis",
-    "date": "2026-12-28",
-    "createdAt": "2026-12-28T08:57:58.776Z",
-    "kind": "newsletter",
-    "categoryName": "뉴스레터",
-    "categoryEn": "Newsletter",
-    "revision": "570bd14158d4412c97e3f8d946ab9436",
-    "images": [
-      "218279b1112a4d73958512060c3ae5e8.webp"
-    ],
-    "cover": "218279b1112a4d73958512060c3ae5e8.webp",
-    "summary": "난 톱치",
-    "shareImage": "4a70f492fcd0479ab40f0546e8114565.jpg"
-  },
-  {
     "id": "welcome",
     "title": "Write-Up 공식 홈페이지 개설 안내",
     "authorId": null,
