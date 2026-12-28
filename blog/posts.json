@@ -1,15 +1,15 @@
 [
   {
     "id": "welcome",
-    "author": "Write-Up",
-    "authorId": null,
-    "kind": "post",
-    "date": "2026-12-28",
     "title": "Write-Up 공식 홈페이지를 열었습니다",
+    "authorId": null,
+    "author": "Write-Up",
+    "date": "2026-12-28",
+    "kind": "notice",
+    "revision": "c965bb3ceae74ffcaf47c998a53d22a4",
+    "images": [],
+    "summary": "안녕하세요, 정보보안 동아리 Write-Up입니다.\r\n\r\n2023년, 정보보안과 해킹을 좋아하는 사람들이 모여 Write-Up을 시작했습니다. 그동안 함께한 활동과 멤버들을 소개하",
     "titleEn": "Welcome to the new Write-Up website",
-    "summary": "안녕하세요, 정보보안 동아리 Write-Up입니다.",
-    "summaryEn": "Hello from Write-Up, our university cybersecurity club!",
-    "revision": "2897a09c0161468c9746ce667a5077cd",
-    "images": []
+    "summaryEn": "Hello from Write-Up, our university cybersecurity club!\r"
   }
 ]
