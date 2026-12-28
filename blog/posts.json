@@ -1,5 +1,25 @@
 [
   {
+    "id": "bd149c5ade1942379e794efc2112260b",
+    "title": "데이터를 파괴해 서비스를 멈추는 와이퍼 공격",
+    "authorId": 265754037,
+    "author": "sent1nel0x",
+    "date": "2026-12-28",
+    "createdAt": "2026-12-28T09:02:23.937Z",
+    "kind": "newsletter",
+    "categoryName": "뉴스레터",
+    "categoryEn": "Newsletter",
+    "revision": "de12454039c34457b85ea24b42c632d1",
+    "images": [
+      "83adb21fd88446d983f9e719930c63ba.webp",
+      "116ff4d2f9d2418987bd855f204d11da.webp",
+      "e8dd9313b34844bf8dc6cce915339d60.webp"
+    ],
+    "cover": "83adb21fd88446d983f9e719930c63ba.webp",
+    "summary": "러시아 클라우드·호스팅 업체 Beget이 데이터 삭제 공격을 받아 서버와 웹사이트 복구에 나섰다. 회사 발표에 따르면 공격자는 한국 시간으로 2026년 11월 2일 오전 8시경 관",
+    "shareImage": "bd397489027b4a9999bc95bc74eef252.jpg"
+  },
+  {
     "id": "4c60748ba5614e1bbe885a1a96c7b0d2",
     "title": "톱치",
     "authorId": 216417325,
