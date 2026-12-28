@@ -75,9 +75,7 @@ function scene(){
 let slide=0, stopGallery;
 function gallery(){
   return `<div class="album" role="group" aria-label="${t("2026년 활동 사진","2026 activity photos")}">
-    <div class="frame">
-      <img class="backdrop" alt="" hidden><img class="shot" alt="" loading="lazy">
-    </div>
+    <div class="frame"></div>
     <div class="album-bar">
       <div class="caption"><b>2026</b> &nbsp;·&nbsp; <span class="counter"></span> / ${album.length}</div>
       <div class="controls">
@@ -90,41 +88,71 @@ function gallery(){
 function initGallery(){
   const box=$(".album");
   if(!box)return;
-  const frame=$(".frame"), small=$(".frame .shot"), back=$(".backdrop");
-  let visible=false,timer,swipe;
-  function schedule(){
-    clearInterval(timer);
-    if(visible && !motion.matches && !document.hidden)
-      timer=setInterval(()=>show(slide+1),2500);
-  }
-  function show(index){
-    if(index!==slide && !motion.matches && small.naturalWidth){
-      const previous=small.cloneNode();
-      previous.alt="";
-      small.after(previous);
-      previous.animate([{opacity:1},{opacity:0}],{duration:420,fill:"forwards"}).onfinish=()=>previous.remove();
+  const frame=box.querySelector(".frame"), counter=box.querySelector(".counter");
+  let visible=false,timer,swipe,upcoming;
+  let target=slide,request=0,loading=false;
+
+  // Decode a complete layer offscreen. Never change the fit of a visible photo.
+  async function prepare(index){
+    const {src,title,portrait}=album[index];
+    const layer=document.createElement("div");
+    layer.className="slide";
+    function addImage(className,alt){
+      const img=new Image();
+      img.className=className;
+      img.alt=alt;
+      img.src=src;
+      layer.append(img);
+      return img.decode();
     }
-    slide=(index+album.length)%album.length;
-    const {src,title,portrait}=album[slide], name=tr(title);
-    const n=String(slide+1).padStart(2,"0");
-    small.classList.toggle("portrait",portrait);
-    back.hidden=!portrait;
-    if(portrait)back.src=src;
-    small.src=src;
-    small.alt=name;
-    $(".album .counter").textContent=n;
+    try {
+      const ready=[];
+      if(portrait)ready.push(addImage("backdrop",""));
+      ready.push(addImage(portrait?"shot portrait":"shot",tr(title)));
+      await Promise.all(ready);
+      return layer;
+    }catch{
+      // A failed download should leave the last good photo on screen.
+      return null;
+    }
   }
-  function select(index){
-    show(index);
+  function schedule(){
+    clearTimeout(timer);
+    if(loading || !visible || motion.matches || document.hidden)return;
+    const next=(target+1)%album.length;
+    if(upcoming?.index!==next)upcoming={index:next,ready:prepare(next)};
+    timer=setTimeout(()=>show(next),2500);
+  }
+  async function show(index){
+    clearTimeout(timer);
+    const id=++request;
+    target=(index+album.length)%album.length;
+    loading=true;
+    const layer=await (upcoming?.index===target?upcoming.ready:prepare(target));
+    if(id!==request)return;
+    loading=false;
+    upcoming=null;
+    if(layer){
+      const previous=frame.lastElementChild;
+      previous?.setAttribute("aria-hidden","true");
+      frame.append(layer);
+      slide=target;
+      counter.textContent=String(slide+1).padStart(2,"0");
+      if(previous && !motion.matches){
+        // The outgoing picture stays opaque until the new one covers it.
+        const fade=layer.animate([{opacity:0},{opacity:1}],{duration:720,easing:"ease-in-out"});
+        fade.onfinish=()=>previous.remove();
+      }else previous?.remove();
+    }
     schedule();
   }
   for(const button of box.querySelectorAll("[data-step]")){
-    button.addEventListener("click",()=>select(slide+Number(button.dataset.step)));
+    button.addEventListener("click",()=>show(target+Number(button.dataset.step)));
   }
   box.addEventListener("keydown",e=>{
     if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
       e.preventDefault();
-      select(slide+(e.key==="ArrowLeft"?-1:1));
+      show(target+(e.key==="ArrowLeft"?-1:1));
     }
   });
   frame.addEventListener("touchstart",e=>{swipe=e.touches.length===1?e.touches[0]:null},{passive:true});
@@ -134,11 +162,10 @@ function initGallery(){
     swipe=null;
     if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.4){
       if(e.cancelable)e.preventDefault();
-      select(slide+(dx<0?1:-1));
+      show(target+(dx<0?1:-1));
     }
   },{passive:false});
   show(slide);
-  schedule();
   const visibility="IntersectionObserver" in window?new IntersectionObserver(([entry])=>{
     visible=entry.intersectionRatio>=.6;
     schedule();
@@ -147,8 +174,10 @@ function initGallery(){
   if(!visibility){visible=true;schedule()}
   document.addEventListener("visibilitychange",schedule);
   stopGallery=()=>{
+    ++request;
+    visible=false;
     visibility?.disconnect();
-    clearInterval(timer);
+    clearTimeout(timer);
     document.removeEventListener("visibilitychange",schedule);
     stopGallery=null;
   };
