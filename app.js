@@ -338,8 +338,8 @@ function postMeta(post){
   const label=post.pinned?`<b class="pinned"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M14 3l7 7m-1-1-5 5v4l-2 2-9-9 2-2h4l5-5M9 15l-6 6"/></svg>${t("공지 · 상단 고정","Pinned notice")}</b>`:`<b>${tr(post.category)}</b>`;
   return `<div class="post-meta">${label}<time datetime="${post.date}">${post.date.replaceAll("-",".")}</time><span>${post.author}</span></div>`;
 }
-function postCard(post,level){
-  return `<a class="post-card" href="${pageHref("blog/"+post.id)}">
+function postCard(post,level,copy=false){
+  return `<a class="post-card" href="${pageHref("blog/"+post.id)}"${copy?' tabindex="-1"':''}>
     <div class="post-cover${post.cover?' has-photo':''}"><img src="${asset(post.cover||club.artwork)}" loading="lazy" alt=""></div>
     <div>${postMeta(post)}
       <h${level}>${tr(post.title)}</h${level}>
@@ -348,13 +348,24 @@ function postCard(post,level){
     </div>
   </a>`;
 }
+function latestPosts(){
+  const latest=posts.slice(0,3);
+  if(!latest.length)return feedLoaded?`<p class="empty-category">${t("아직 올라온 글이 없어요.","No posts yet.")}</p>`:"";
+  const batch=copy=>`<div class="batch"${copy?' aria-hidden="true"':''}>${latest.map(post=>postCard(post,3,copy)).join("")}</div>`;
+  return `<div class="track" style="--speed:${latest.length*11}s">${batch(false)}${latest.length>1&&!motion.matches?batch(true):""}</div>`;
+}
 function blogPreview(){
-  return `<section class="wrap section">
+  return `<section class="wrap section blog-preview">
     <div class="row reveal left">
       <div><div class="label">Blog</div><h2>${t("최근 올라온 글","Latest posts")}</h2></div>
-      <a class="more" href="${pageHref("blog")}">${t("전체 보기","View all")}${icon("arrow")}</a>
+      <div class="controls">
+        <button class="icon motion" ${motion.matches?'hidden':''} aria-label="${t("최근 글 일시 정지","Pause latest posts")}" aria-pressed="false">${icon("pause")}</button>
+        <a class="more" href="${pageHref("blog")}">${t("전체 보기","View all")}${icon("arrow")}</a>
+      </div>
     </div>
-    <div class="post-list reveal" data-feed>${posts.slice(0,3).map(post=>postCard(post,3)).join("")}</div>
+    <div class="streams reveal ${motion.matches?'manual':''}">
+      <div class="stream" data-feed>${latestPosts()}</div>
+    </div>
   </section>`;
 }
 function categoryFilters(){
@@ -624,6 +635,6 @@ if(!offline && $("[data-feed]")) {
     feedLoaded=true;
     const homePage=currentRoute()==="";
     if(!homePage)$(".filters").innerHTML=categoryFilters();
-    $("[data-feed]").innerHTML=homePage?posts.slice(0,3).map(p=>postCard(p,3)).join(""):filteredPosts();
+    $("[data-feed]").innerHTML=homePage?latestPosts():filteredPosts();
   }).catch(()=>{ $("[data-feed]").textContent=t("게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.","Could not load posts. Please try again later."); });
 }
