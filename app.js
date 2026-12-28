@@ -13,14 +13,63 @@ function eventsFor(year){
     return prizes?`${tr(event)} <strong>${prizes.map(tr).join(t(" · ",", "))}</strong>`:tr(event);
   });
 }
+document.body.insertAdjacentHTML("afterbegin",`<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <!-- Preserve the gold and lift the lettering and blue inlay for dark backgrounds. -->
+  <filter id="wordmark-night" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values="-.2923 0 -2.1234 0 1.1758
+                                        -.4463 0 -1.2815 0 1.1276
+                                       -1.3331 0  -.7435 0 1.2128
+                                             0 0       0 1 0"/>
+  </filter>
+  <path id="globe" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"/>
+  <path id="moon" d="M20.7 14.2A9.1 9.1 0 0 1 9.8 3.3a9.1 9.1 0 1 0 10.9 10.9Z"/>
+  <path id="sun" d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6m12.8 12.8L20 20M4 20l1.6-1.6M18.4 5.6 20 4"/>
+  <path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+  <path id="chev" d="m5 9 7 7 7-7"/>
+  <path id="pin" d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/>
+  <path id="check" d="m4 12 5 5 11-11"/>
+  <path id="bars" d="M3 7h18M3 16h18"/>
+  <path id="close" d="m5 5 14 14M5 19 19 5"/>
+  <path id="pause" d="M8 5v14M16 5v14" stroke-width="3"/>
+  <path id="play" d="M6 4v16l13-8Z" fill="currentColor"/>
+  <linearGradient id="edge" x2=".2" y2="1">
+    <stop stop-color="#fff"/><stop offset=".62" stop-color="#d6e3ef"/><stop offset=".85" stop-color="#9db6ce"/><stop offset="1" stop-color="#e6f0fa"/>
+  </linearGradient>
+  <linearGradient id="face" x2=".75" y2="1">
+    <stop stop-color="#fff"/><stop offset=".48" stop-color="#fbfbfa"/><stop offset="1" stop-color="#dae6f4"/>
+  </linearGradient>
+  <linearGradient id="glyph" x2="0" y2="1"><stop stop-color="#3973aa"/><stop offset="1" stop-color="#003670"/></linearGradient>
+  <g id="key">
+    <rect x="6" y="7" width="88" height="87" rx="24" fill="url(#edge)" stroke="#8aa8c8" stroke-opacity=".55"/>
+    <rect x="6" y="4" width="88" height="83" rx="23" fill="url(#face)" stroke="#c4d4e2"/>
+    <rect x="7.2" y="5" width="85.5" height="80.4" rx="22" fill="none" stroke="white" stroke-width="1.9"/>
+  </g>
+  <radialGradient id="ball" cx=".3" cy=".2" r=".88"><stop stop-color="#d4ebff"/><stop offset=".42" stop-color="#5384b5"/><stop offset="1" stop-color="#003670"/></radialGradient>
+</defs>
+</svg>`);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement, motion=matchMedia("(prefers-reduced-motion: reduce)");
 let en=false;
 try { en=localStorage.getItem("wu-lang")==="en" } catch {}
 function save(key,value){try{localStorage.setItem("wu-"+key,value)}catch{}}
 const t=(ko,english)=>en?english:ko, tr=pair=>pair[+en];
+// Public URLs point to real Pages directories. The offline copy stays in one file.
+const standalone=!document.currentScript.src;
+const siteRoot=new URL(".",document.currentScript.src||location.href);
+const offline=standalone||location.protocol==="file:";
+const asset=src=>new URL(src,siteRoot).href;
+function pageHref(route=""){
+  if(!offline)return route?"/"+route+"/":"/";
+  const file=standalone?location.pathname:new URL("index.html",siteRoot).pathname;
+  return file+(route?"?page="+encodeURIComponent(route):"");
+}
+function currentRoute(){
+  if(offline)return new URLSearchParams(location.search).get("page")||root.dataset.route||"";
+  return location.pathname.replace(/index\.html$/,"").replace(/^\/|\/$/g,"");
+}
 const icon=(id,rotation=0)=>`<svg class="i" viewBox="0 0 24 24" style="transform-origin:center;rotate:${rotation}deg" aria-hidden="true"><use href="#${id}"/></svg>`;
-const brand=()=>`<a class="brand" href="#home" aria-label="${club.name} ${t('홈','home')}"><img src="${club.logo}" width="2614" height="502" alt="${club.name}"></a>`;
+const brand=()=>`<a class="brand" href="${pageHref()}" aria-label="${club.name} ${t('홈','home')}"><img src="${asset(club.logo)}" width="2614" height="502" alt="${club.name}"></a>`;
 function themeButton(){
   const dark=root.dataset.theme==="dark";
   $("#theme").innerHTML=icon(dark?"sun":"moon");
@@ -31,7 +80,7 @@ function chromeView(){
   $("#bar").innerHTML=brand()+`
     <div class="tools">
       <nav id="nav" aria-label="${t('메인 메뉴','Main navigation')}">
-        <a href="#home" id="home-link">HOME</a><a href="#members">MEMBERS</a><a href="#blog">BLOG</a>
+        <a href="${pageHref()}" id="home-link">HOME</a><a href="${pageHref("members")}">MEMBERS</a><a href="${pageHref("blog")}">BLOG</a>
       </nav>
       <div class="lang">
         <button class="lang-btn" id="lang" aria-label="${t('언어 선택','Choose language')}" aria-expanded="false" aria-controls="languages">${icon("globe")}${t("KR","EN")}${icon("chev")}</button>
@@ -55,7 +104,7 @@ function scene(){
       <circle cx="574" cy="125" r="13" fill="url(#ball)"/>
       <circle cx="100" cy="371" r="7" fill="url(#ball)"/>
     </svg>
-    <img class="sculpture" fetchpriority="high" src="${club.artwork}" alt="">
+    <img class="sculpture" fetchpriority="high" src="${asset(club.artwork)}" alt="">
     <svg class="orbit" viewBox="0 0 660 600">
       <g transform="rotate(-22 330 300)">
         <path d="M-18 300a348 130 0 0 0 696 0" fill="none" stroke="#a5bed6" stroke-width="1.3" opacity=".83"/>
@@ -101,7 +150,7 @@ function initGallery(){
       const img=new Image();
       img.className=className;
       img.alt=alt;
-      img.src=src;
+      img.src=asset(src);
       layer.append(img);
       return img.decode();
     }
@@ -239,7 +288,7 @@ function memberPreview(){
       <div><div class="label">Members</div><h2>${t("함께하는 멤버들","Our members")}</h2></div>
       <div class="controls">
         <button class="icon motion" ${motion.matches?'hidden':''} aria-label="${t('일시 정지','Pause')}" aria-pressed="false">${icon("pause")}</button>
-        <a class="more" href="#members">${t("전체 보기","View all")}${icon("arrow")}</a>
+        <a class="more" href="${pageHref("members")}">${t("전체 보기","View all")}${icon("arrow")}</a>
       </div>
     </div>
     <div class="streams reveal ${motion.matches?'manual':''}">
@@ -254,10 +303,10 @@ function home(){
       <div class="label"><svg class="prompt" viewBox="0 0 24 20" aria-hidden="true"><path d="m3 3 7 7-7 7m10-1h8" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Cyber Security Club</div>
       <h1>${club.name}<span class="cursor" aria-hidden="true"></span></h1>
       <p class="lead">${t("함께 보안을 탐구하고,<br>배운 것을 기록하며 성장합니다.","We explore cybersecurity together<br>and grow by sharing what we learn.")}</p>
-      <a class="cta" href="#about">${t("동아리 알아보기","Explore the club")}${icon("arrow",90)}</a>
+      <button class="cta" data-about>${t("동아리 알아보기","Explore the club")}${icon("arrow",90)}</button>
     </div>
     ${scene()}</div>
-    <a class="scroll" href="#about" aria-label="${t('개요로 이동','Scroll to overview')}"><span>Scroll down</span>${icon("chev")}</a>
+    <button class="scroll" data-about aria-label="${t('개요로 이동','Scroll to overview')}"><span>Scroll down</span>${icon("chev")}</button>
   </section>${about()}${memberPreview()}${blogPreview()}`;
 }
 function members(){
@@ -267,8 +316,8 @@ function postMeta(post){
   return `<div class="post-meta"><b>${tr(post.category)}</b><time datetime="${post.date}">${post.date.replaceAll("-",".")}</time><span>${post.author}</span></div>`;
 }
 function postCard(post,level){
-  return `<a class="post-card" href="#post/${post.id}">
-    <div class="post-cover"><img src="${post.cover||club.artwork}" loading="lazy" alt=""></div>
+  return `<a class="post-card" href="${pageHref("blog/"+post.id)}">
+    <div class="post-cover"><img src="${asset(post.cover||club.artwork)}" loading="lazy" alt=""></div>
     <div>${postMeta(post)}
       <h${level}>${tr(post.title)}</h${level}>
       <p>${tr(post.paragraphs[0])}</p>
@@ -281,7 +330,7 @@ function blogPreview(){
   return `<section class="wrap section">
     <div class="row reveal left">
       <div><div class="label">Blog</div><h2>${t("최근 올라온 글","Latest posts")}</h2></div>
-      <a class="more" href="#blog">${t("전체 보기","View all")}${icon("arrow")}</a>
+      <a class="more" href="${pageHref("blog")}">${t("전체 보기","View all")}${icon("arrow")}</a>
     </div>
     <div class="post-list reveal">${posts.slice(0,3).map(post=>postCard(post,3)).join("")}</div>
   </section>`;
@@ -294,7 +343,7 @@ function blog(){
 }
 function article(post){
   return `<article class="wrap subpage article">
-    <a class="more crumb" href="#blog">${icon("arrow",180)}${t("블로그","Blog")}</a>
+    <a class="more crumb" href="${pageHref("blog")}">${icon("arrow",180)}${t("블로그","Blog")}</a>
     <h1>${tr(post.title)}</h1>${postMeta(post)}
     <div class="post-body">${post.paragraphs.map(pair=>`<p>${tr(pair)}</p>`).join("")}</div>
   </article>`;
@@ -366,24 +415,37 @@ function go(target,smooth=true){
   scrollTo({top:target==="about"?$("#about").getBoundingClientRect().top+scrollY-$("header").offsetHeight:0,behavior:smooth?behavior():"instant"});
 }
 function navigate(keepPosition=false){
-  const id=location.hash.slice(1);
-  const post=posts.find(item=>id==="post/"+item.id);
-  const page=id==="members"?"members":id==="blog"||post?"blog":"home";
-  const wasHome=!!$(".hero");
-  const keepHome=wasHome&&page==="home"&&!keepPosition;
+  const id=currentRoute();
+  const post=posts.find(item=>id==="blog/"+item.id);
+  const page=id==="members"?"members":(id==="blog"||post)?"blog":"home";
   const y=scrollY;
-  if(!keepHome){
-    stopGallery?.();
-    chromeView();
-    $("#main").innerHTML=post?article(post):({home,members,blog})[page]();
-    const titles={members:t("멤버","Members"),blog:t("블로그","Blog"),home:t("정보보안 동아리","Cyber Security Club")};
-    document.title=post?tr(post.title)+" — Write-Up":"Write-Up — "+titles[page];
-    $('nav a[href="#'+page+'"]').setAttribute("aria-current","page");
-    observe();
-  }
+  stopGallery?.();
+  chromeView();
+  $("#main").innerHTML=post?article(post):({home,members,blog})[page]();
+  const titles={members:t("멤버","Members"),blog:t("블로그","Blog"),home:t("정보보안 동아리","Cyber Security Club")};
+  document.title=post?tr(post.title)+" — Write-Up":"Write-Up — "+titles[page];
+  const active=pageHref(page==="home"?"":page);
+  $$("nav a").find(link=>link.getAttribute("href")===active)?.setAttribute("aria-current","page");
+  observe();
   if(keepPosition)scrollTo(0,y);
-  else go(id,keepHome);
+  else go("home",false);
   onScroll();
+}
+// Keep previously shared links usable without leaving fragments in the address bar.
+function openPage(){
+  const hash=location.hash.slice(1);
+  const legacy={home:"",about:"",member:"members",members:"members",blog:"blog"};
+  const oldPost=posts.find(item=>hash==="post/"+item.id);
+  if(oldPost||Object.hasOwn(legacy,hash)){
+    const route=oldPost?"blog/"+oldPost.id:legacy[hash];
+    if(route!==currentRoute()){
+      location.replace(pageHref(route));
+      return;
+    }
+    history.replaceState(null,"",location.pathname+location.search);
+  }
+  navigate();
+  if(hash==="about")go("about",false);
 }
 function menus(open=""){
   $("#languages").hidden=open!=="lang";
@@ -398,10 +460,9 @@ document.addEventListener("click",e=>{
   if(el?.id==="toggle")return menus($("#nav").classList.contains("open")?"":"nav");
   menus();
   if(!el)return;
-  if(el.id==="home-link"){
+  if(el.id==="home-link" && el.href===location.href){
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
-    if(location.hash!==el.hash)history.pushState(null,"",el.hash);
     location.reload();
     return;
   }
@@ -418,12 +479,7 @@ document.addEventListener("click",e=>{
     el.ariaLabel=stopped?t("재생","Play"):t("일시 정지","Pause");
     el.innerHTML=icon(stopped?"play":"pause");
   }else if(el.classList.contains("top"))go("home");
-  else if(el.hash==="#about"&&$(".hero")&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
-    e.preventDefault();
-    if(location.hash!==el.hash)history.pushState(null,"",el.hash);
-    go("about");
-  }
-  else if(el.hash&&el.hash===location.hash){e.preventDefault();go(el.hash.slice(1))}
+  else if(el.hasAttribute("data-about"))go("about");
 });
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
@@ -433,6 +489,6 @@ document.addEventListener("keydown",e=>{
   }
 });
 history.scrollRestoration="manual";
-addEventListener("hashchange",()=>navigate());
+addEventListener("hashchange",openPage);
 motion.addEventListener("change",()=>navigate(true));
-navigate();
+openPage();
