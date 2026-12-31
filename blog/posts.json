@@ -1,5 +1,27 @@
 [
   {
+    "id": "6ef6d1f5c6494cc78b80ff0794da7279",
+    "title": "12월 5주차 보안 사건사고",
+    "authorId": 102647737,
+    "author": "dasol13",
+    "date": "2026-12-31",
+    "createdAt": "2026-12-31T11:46:51.421Z",
+    "kind": "newsletter",
+    "categoryName": "뉴스레터",
+    "categoryEn": "Newsletter",
+    "revision": "3a156e8195b946a08e15bbc8b09e754c",
+    "images": [
+      "47ea258809504fc8bc1c11aa932cd7f4.webp",
+      "ab68a05d46604dffb3e64f56c2984d13.webp",
+      "08addb2a87e742acb4f3f3b78bb68045.webp",
+      "1ef82ba0309348bca73ce2eb2a8deb01.webp",
+      "81ecd0e05c1a4f6493706e9a9fa7e7ff.webp"
+    ],
+    "cover": "47ea258809504fc8bc1c11aa932cd7f4.webp",
+    "summary": "세줄요약 - 카카오클라우드 관리자 계정이 탈취돼 비밀번호와 액세스 키 등의 유출 정황이 확인됐다. - 삼성전자 협력사에서 빠져나간 인증서가 악용돼 임직원 등의 개인정보 1,625건",
+    "shareImage": "070a7030c1fc48cb99312f0f7d2d025d.jpg"
+  },
+  {
     "id": "b032582f75b54a3697bbfe1cb17768f3",
     "title": "JWT는 어떻게 뚫리는가",
     "authorId": 216417325,
