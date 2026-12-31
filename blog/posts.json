@@ -1,5 +1,26 @@
 [
   {
+    "id": "b032582f75b54a3697bbfe1cb17768f3",
+    "title": "JWT는 어떻게 뚫리는가",
+    "authorId": 216417325,
+    "author": "c1avis",
+    "date": "2026-12-31",
+    "createdAt": "2026-12-31T04:10:27.247Z",
+    "kind": "newsletter",
+    "categoryName": "뉴스레터",
+    "categoryEn": "Newsletter",
+    "revision": "92ab0db9a323414e8402db473b685468",
+    "images": [
+      "efb84205d8874eef93f64e7681b3233d.webp",
+      "f1c8cd890fd746918f923c871b120e9e.webp",
+      "320848cc4ff44bc2904890504bb9d7e7.webp",
+      "e89bd55b6af74e1cac9dd912ed3733f9.webp"
+    ],
+    "cover": "efb84205d8874eef93f64e7681b3233d.webp",
+    "summary": "JWT란 무엇인가 JWT(JSON Web Token)은 기본적으로 사용자 식별자, 권한, 만료시간 등등 을 일컫는 클레임(claim)을 두 시스템 사이에서 전달하기 위한 JSON ",
+    "shareImage": "73bcabcb1a644422861750692752fcee.jpg"
+  },
+  {
     "id": "bd149c5ade1942379e794efc2112260b",
     "title": "데이터를 파괴해 서비스를 멈추는 와이퍼 공격",
     "authorId": 265754037,
