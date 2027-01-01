@@ -16,6 +16,13 @@
 .post-body input[type=checkbox]{width:1em;height:1em;accent-color:#003670}
 .post-body input:checked+span{text-decoration:line-through;opacity:.7}
 .post-body :not(pre)>code{color:#b73c57;background:#c5878720;padding:.14em .32em;border-radius:5px}
+:is(.post-body,.composer .bn-editor) pre {
+  font-family:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,"D2Coding",monospace;
+  font-size:clamp(14px,1.32vw,16px);
+  line-height:1.55;
+  letter-spacing:normal;
+}
+:is(.post-body,.composer .bn-editor) pre code {font:inherit;letter-spacing:inherit}
 .post-body figure img{margin:0 auto .45em;max-width:100%;display:block;height:auto;border-radius:12px}
 .post-body figcaption{text-align:center;color:var(--muted,#667488);font-size:.85em}
 .post-body [data-align=right]{text-align:right}
