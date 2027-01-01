@@ -436,24 +436,65 @@ function articleContents(){
     list.append(button);
     return button;
   });
+  // Ease toward one moving destination, without queuing scroll animations.
+  let frame=0,destination=0;
+  function stopFollowing(){
+    cancelAnimationFrame(frame);
+    frame=0;
+  }
+  function follow(){
+    frame=0;
+    if(!list.isConnected || !list.clientHeight)return;
+    const delta=destination-list.scrollTop;
+    if(motion.matches || Math.abs(delta)<3){
+      list.scrollTop=destination;
+      return;
+    }
+    list.scrollTop+=delta*.2;
+    frame=requestAnimationFrame(follow);
+  }
+  for(const event of ["wheel","pointerdown","touchstart","focusin"])
+    list.addEventListener(event,stopFollowing,{passive:true});
   function update(){
     const line=$("header").offsetHeight+40;
-    let index=0;
+    let index=0,top=line,next=-1,nextTop;
     for(let i=0;i<sections.length;i++){
-      if(sections[i].getClientRects().length && sections[i].getBoundingClientRect().top<=line)index=i;
+      const rect=sections[i].getBoundingClientRect();
+      if(!rect.height)continue;
+      if(rect.top>line){
+        next=i;
+        nextTop=rect.top;
+        break;
+      }
+      index=i;
+      top=rect.top;
     }
     // Near the end there may not be enough space to align a clicked title at the top.
-    if(scrollY+innerHeight>=root.scrollHeight-2){
+    const atEnd=scrollY+innerHeight>=root.scrollHeight-2;
+    if(atEnd){
       index=requested>=0 && sections[requested].getBoundingClientRect().top>=line-20?requested:sections.length-1;
     }else if(requested>=0 && sections[requested].getBoundingClientRect().top<=line){
       requested=-1;
     }
-    if(index===current)return;
-    buttons[current]?.removeAttribute("aria-current");
-    const active=buttons[current=index];
-    active.setAttribute("aria-current","location");
-    if(active.offsetTop<list.scrollTop || active.offsetTop+active.offsetHeight>list.scrollTop+list.clientHeight)
-      list.scrollTop=active.offsetTop-list.clientHeight/2;
+    if(index!==current){
+      buttons[current]?.removeAttribute("aria-current");
+      current=index;
+      buttons[index].setAttribute("aria-current","location");
+    }
+    // Let the reader scroll the mobile menu and navigate by keyboard freely.
+    if(toggle.offsetWidth || list.contains(document.activeElement) || list.scrollHeight<=list.clientHeight){
+      stopFollowing();
+      return;
+    }
+    // Interpolate between titles as the reader moves through each section.
+    const center=button=>button.offsetTop+button.offsetHeight/2;
+    let position=center(buttons[index]);
+    if(!atEnd && next>index){
+      const progress=(line-top)/(nextTop-top);
+      position+=progress*(center(buttons[next])-position);
+    }
+    destination=Math.max(0,Math.min(list.scrollHeight-list.clientHeight,position-list.clientHeight/2));
+    if(!frame && Math.abs(list.scrollTop-destination)>.5)frame=requestAnimationFrame(follow);
   }
   return update;
 }
